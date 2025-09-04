@@ -1,0 +1,26 @@
+groups:
+- name: app
+  rules:
+  - alert: AppHighErrorRate
+    expr: (sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))) > 0.05
+    for: 1m
+    labels: {severity: page}
+    annotations:
+      summary: "5xx error rate > 5% (for 1m)"
+      description: "Доля 5xx ошибок за 5 минут > 5% и держится 1 минуту"
+
+  - alert: AppHighLatencyP95
+    expr: histogram_quantile(0.95, sum by (le) (rate(request_duration_seconds_bucket[5m]))) > 0.5
+    for: 1m
+    labels: {severity: ticket}
+    annotations:
+      summary: "p95 latency > 500 ms (for 5m)"
+      description: "p95 времени ответа > 500 ms и держится уже 1 минуту"
+
+  - alert: AppTargetDown
+    expr: up == 0
+    for: 2m
+    labels: {severity: page}
+    annotations:
+      summary: "Target down (for 2m)"
+      description: "Как минимум один таргет недоступен уже 2 минуты"
